@@ -5,6 +5,7 @@ const ConnectButton = document.getElementById('ConnectButton')
 const buyCoffee = document.getElementById('buyCoffee')
 const getBalanceButton = document.getElementById('getBalance')
 const withdrawButton = document.getElementById('withdrawButton')
+const checkAmountButton = document.getElementById('checkAmountButton')
 
 
 
@@ -86,6 +87,33 @@ async function getBalance(){
         console.log(formatEther(balance))
     }
 }
+async function checkFundedAmount(){
+    console.log("Checking funded amount...")
+
+    if (typeof window.ethereum !== 'undefined') {
+        const address = document.getElementById('wallet-Address').value
+
+        if (!address || address.trim() === ''){
+            console.log('Enter a valid address')
+            return
+        }
+
+        publicClient = createPublicClient({
+            transport: custom(window.ethereum)
+        })
+        const fundedAmount = await publicClient.readContract({
+            address: contractAddress,
+            abi: abi,
+            functionName: 'getAddressToAmountFunded',
+            args: [address]
+        })
+        console.log(`Address: ${address}`)
+        console.log(`FundedAmount: ${fundedAmount}`)
+    }
+    else {
+        console.log('Please download wallet')
+    }
+}
 async function withdraw() {
   console.log("Withdrawing funds...")
 
@@ -125,3 +153,4 @@ ConnectButton.onclick = connect
 buyCoffee.onclick = fund
 getBalanceButton.onclick = getBalance
 withdrawButton.onclick = withdraw
+checkAmountButton.onclick = checkFundedAmount

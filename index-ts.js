@@ -1,4 +1,15 @@
 "use strict";
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -36,14 +47,13 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-// Import from viem
 var viem_1 = require("viem");
 var constants_js_js_1 = require("./constants-js.js");
-// 🔹 Get DOM elements with proper typing
-var ConnectButton = document.getElementById("ConnectButton");
-var buyCoffee = document.getElementById("buyCoffee");
-var getBalanceButton = document.getElementById("getBalance");
-var withdrawButton = document.getElementById("withdrawButton");
+var ConnectButton = document.getElementById('ConnectButton');
+var buyCoffee = document.getElementById('buyCoffee');
+var getBalanceButton = document.getElementById('getBalance');
+var withdrawButton = document.getElementById('withdrawButton');
+var checkAmountButton = document.getElementById('checkAmountButton');
 var walletClient;
 var publicClient;
 function connect() {
@@ -51,17 +61,17 @@ function connect() {
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
-                    if (!(typeof window.ethereum !== "undefined")) return [3 /*break*/, 2];
+                    if (!(typeof window.ethereum !== 'undefined')) return [3 /*break*/, 2];
                     walletClient = (0, viem_1.createWalletClient)({
-                        transport: (0, viem_1.custom)(window.ethereum),
+                        transport: (0, viem_1.custom)(window.ethereum)
                     });
                     return [4 /*yield*/, walletClient.requestAddresses()];
                 case 1:
                     _a.sent();
-                    ConnectButton.innerHTML = "Connected";
+                    ConnectButton.innerHTML = 'Connected';
                     return [3 /*break*/, 3];
                 case 2:
-                    console.log("Please download wallet");
+                    console.log('Please download wallet');
                     _a.label = 3;
                 case 3: return [2 /*return*/];
             }
@@ -70,15 +80,16 @@ function connect() {
 }
 function fund() {
     return __awaiter(this, void 0, void 0, function () {
-        var ethAmount, connectedWallet, currentChain, request, hash;
+        var ethAmountInput, ethAmount, connectedWallet, currentChain, tempPublicClient, request, hash;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
-                    ethAmount = document.getElementById("ethAmount").value;
+                    ethAmountInput = document.getElementById('ethAmount');
+                    ethAmount = ethAmountInput.value;
                     console.log("Funding with ".concat(ethAmount));
-                    if (!(typeof window.ethereum !== "undefined")) return [3 /*break*/, 5];
+                    if (!(typeof window.ethereum !== 'undefined')) return [3 /*break*/, 5];
                     walletClient = (0, viem_1.createWalletClient)({
-                        transport: (0, viem_1.custom)(window.ethereum),
+                        transport: (0, viem_1.custom)(window.ethereum)
                     });
                     return [4 /*yield*/, walletClient.requestAddresses()];
                 case 1:
@@ -86,16 +97,16 @@ function fund() {
                     return [4 /*yield*/, getCurrentChain(walletClient)];
                 case 2:
                     currentChain = _a.sent();
-                    publicClient = (0, viem_1.createPublicClient)({
-                        transport: (0, viem_1.custom)(window.ethereum),
+                    tempPublicClient = (0, viem_1.createPublicClient)({
+                        transport: (0, viem_1.custom)(window.ethereum)
                     });
-                    return [4 /*yield*/, publicClient.simulateContract({
+                    return [4 /*yield*/, tempPublicClient.simulateContract({
                             address: constants_js_js_1.contractAddress,
                             abi: constants_js_js_1.abi,
-                            functionName: "fund",
+                            functionName: 'fund',
                             account: connectedWallet,
                             chain: currentChain,
-                            value: (0, viem_1.parseEther)(ethAmount),
+                            value: (0, viem_1.parseEther)(ethAmount)
                         })];
                 case 3:
                     request = (_a.sent()).request;
@@ -105,7 +116,7 @@ function fund() {
                     console.log("".concat(hash));
                     return [3 /*break*/, 6];
                 case 5:
-                    console.log("Please download wallet");
+                    console.log('Please download wallet');
                     _a.label = 6;
                 case 6: return [2 /*return*/];
             }
@@ -123,17 +134,17 @@ function getCurrentChain(client) {
                     if (chainId === 31337) {
                         return [2 /*return*/, {
                                 id: 31337,
-                                name: "anvil",
+                                name: 'anvil',
                                 nativeCurrency: {
-                                    name: "Ethereum",
-                                    symbol: "ETH",
-                                    decimals: 18,
+                                    name: 'Ethereum',
+                                    symbol: 'ETH',
+                                    decimals: 18
                                 },
                                 rpcUrls: {
                                     default: {
-                                        http: ["http://127.0.0.1:8545"],
-                                    },
-                                },
+                                        http: ['http://127.0.0.1:8545']
+                                    }
+                                }
                             }];
                     }
                     else {
@@ -146,16 +157,16 @@ function getCurrentChain(client) {
 }
 function getBalance() {
     return __awaiter(this, void 0, void 0, function () {
-        var balance;
+        var tempPublicClient, balance;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
-                    if (!(typeof window.ethereum !== "undefined")) return [3 /*break*/, 2];
-                    publicClient = (0, viem_1.createPublicClient)({
-                        transport: (0, viem_1.custom)(window.ethereum),
+                    if (!(typeof window.ethereum !== 'undefined')) return [3 /*break*/, 2];
+                    tempPublicClient = (0, viem_1.createPublicClient)({
+                        transport: (0, viem_1.custom)(window.ethereum)
                     });
-                    return [4 /*yield*/, publicClient.getBalance({
-                            address: constants_js_js_1.contractAddress,
+                    return [4 /*yield*/, tempPublicClient.getBalance({
+                            address: constants_js_js_1.contractAddress
                         })];
                 case 1:
                     balance = _a.sent();
@@ -166,16 +177,52 @@ function getBalance() {
         });
     });
 }
-function withdraw() {
+function checkFundedAmount() {
     return __awaiter(this, void 0, void 0, function () {
-        var connectedWallet, currentChain, request, hash, error_1;
+        var addressInput, address, tempPublicClient, fundedAmount;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
-                    console.log("Withdrawing funds...");
-                    if (!(typeof window.ethereum !== "undefined")) return [3 /*break*/, 8];
+                    console.log('Checking funded amount...');
+                    if (!(typeof window.ethereum !== 'undefined')) return [3 /*break*/, 2];
+                    addressInput = document.getElementById('wallet-Address');
+                    address = addressInput.value;
+                    if (!address || address.trim() === '') {
+                        console.log('Enter a valid address');
+                        return [2 /*return*/];
+                    }
+                    tempPublicClient = (0, viem_1.createPublicClient)({
+                        transport: (0, viem_1.custom)(window.ethereum)
+                    });
+                    return [4 /*yield*/, tempPublicClient.readContract({
+                            address: constants_js_js_1.contractAddress,
+                            abi: constants_js_js_1.abi,
+                            functionName: 'getAddressToAmountFunded',
+                            args: [address]
+                        })];
+                case 1:
+                    fundedAmount = _a.sent();
+                    console.log("Address: ".concat(address));
+                    console.log("FundedAmount: ".concat(fundedAmount));
+                    return [3 /*break*/, 3];
+                case 2:
+                    console.log('Please download wallet');
+                    _a.label = 3;
+                case 3: return [2 /*return*/];
+            }
+        });
+    });
+}
+function withdraw() {
+    return __awaiter(this, void 0, void 0, function () {
+        var connectedWallet, currentChain, tempPublicClient, request, hash, error_1;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0:
+                    console.log('Withdrawing funds...');
+                    if (!(typeof window.ethereum !== 'undefined')) return [3 /*break*/, 8];
                     walletClient = (0, viem_1.createWalletClient)({
-                        transport: (0, viem_1.custom)(window.ethereum),
+                        transport: (0, viem_1.custom)(window.ethereum)
                     });
                     return [4 /*yield*/, walletClient.requestAddresses()];
                 case 1:
@@ -183,41 +230,41 @@ function withdraw() {
                     return [4 /*yield*/, getCurrentChain(walletClient)];
                 case 2:
                     currentChain = _a.sent();
-                    publicClient = (0, viem_1.createPublicClient)({
-                        transport: (0, viem_1.custom)(window.ethereum),
+                    tempPublicClient = (0, viem_1.createPublicClient)({
+                        transport: (0, viem_1.custom)(window.ethereum)
                     });
                     _a.label = 3;
                 case 3:
                     _a.trys.push([3, 6, , 7]);
-                    return [4 /*yield*/, publicClient.simulateContract({
+                    return [4 /*yield*/, tempPublicClient.simulateContract({
                             address: constants_js_js_1.contractAddress,
                             abi: constants_js_js_1.abi,
-                            functionName: "withdraw",
+                            functionName: 'withdraw',
                             account: connectedWallet,
-                            chain: currentChain,
+                            chain: currentChain
                         })];
                 case 4:
                     request = (_a.sent()).request;
-                    return [4 /*yield*/, walletClient.writeContract(request)];
+                    return [4 /*yield*/, walletClient.writeContract(__assign(__assign({}, request), { gas: BigInt(300000) }))];
                 case 5:
                     hash = _a.sent();
                     console.log("Withdraw transaction hash: ".concat(hash));
                     return [3 /*break*/, 7];
                 case 6:
                     error_1 = _a.sent();
-                    console.error("Withdraw failed:", error_1.shortMessage || error_1);
+                    console.error('Withdraw failed:', error_1.shortMessage || error_1);
                     return [3 /*break*/, 7];
                 case 7: return [3 /*break*/, 9];
                 case 8:
-                    console.log("Please install MetaMask");
+                    console.log('Please install MetaMask');
                     _a.label = 9;
                 case 9: return [2 /*return*/];
             }
         });
     });
 }
-// 🔹 Attach button event handlers
 ConnectButton.onclick = connect;
 buyCoffee.onclick = fund;
 getBalanceButton.onclick = getBalance;
 withdrawButton.onclick = withdraw;
+checkAmountButton.onclick = checkFundedAmount;

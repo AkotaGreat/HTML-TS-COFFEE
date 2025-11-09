@@ -1,152 +1,179 @@
-// Import from viem
 import {
   createWalletClient,
-  createPublicClient,
   custom,
+  createPublicClient,
   parseEther,
   formatEther,
-  type Chain,
+  type WalletClient,
+  type PublicClient,
   type Address,
-} from "viem";
+  type Chain
+} from 'viem'
+import { contractAddress, abi } from './constants-js.js'
 
-
-import { contractAddress, abi } from "./constants-js.js";
-
-// 🔹 Declare MetaMask injection
+// Extend Window interface to include ethereum
 declare global {
   interface Window {
-    ethereum?: any;
+    ethereum?: any
   }
 }
 
-// 🔹 Get DOM elements with proper typing
-const ConnectButton = document.getElementById("ConnectButton") as HTMLButtonElement;
-const buyCoffee = document.getElementById("buyCoffee") as HTMLButtonElement;
-const getBalanceButton = document.getElementById("getBalance") as HTMLButtonElement;
-const withdrawButton = document.getElementById("withdrawButton") as HTMLButtonElement;
+const ConnectButton = document.getElementById('ConnectButton') as HTMLButtonElement
+const buyCoffee = document.getElementById('buyCoffee') as HTMLButtonElement
+const getBalanceButton = document.getElementById('getBalance') as HTMLButtonElement
+const withdrawButton = document.getElementById('withdrawButton') as HTMLButtonElement
+const checkAmountButton = document.getElementById('checkAmountButton') as HTMLButtonElement
 
-console.log('HI')
+let walletClient: WalletClient
+let publicClient: PublicClient | undefined
 
-let walletClient: any;
-let publicClient: any;
-
-async function connect() {
-  if (typeof window.ethereum !== "undefined") {
+async function connect(): Promise<void> {
+  if (typeof window.ethereum !== 'undefined') {
     walletClient = createWalletClient({
-      transport: custom(window.ethereum),
-    });
-
-    await walletClient.requestAddresses();
-    ConnectButton.innerHTML = "Connected";
+      transport: custom(window.ethereum)
+    })
+    await walletClient.requestAddresses()
+    ConnectButton.innerHTML = 'Connected'
   } else {
-    console.log("Please download wallet");
+    console.log('Please download wallet')
   }
 }
 
-async function fund() {
-  const ethAmount = (document.getElementById("ethAmount") as HTMLInputElement).value;
-  console.log(`Funding with ${ethAmount}`);
+async function fund(): Promise<void> {
+  const ethAmountInput = document.getElementById('ethAmount') as HTMLInputElement
+  const ethAmount = ethAmountInput.value
+  console.log(`Funding with ${ethAmount}`)
 
-  if (typeof window.ethereum !== "undefined") {
+  if (typeof window.ethereum !== 'undefined') {
     walletClient = createWalletClient({
-      transport: custom(window.ethereum),
-    });
+      transport: custom(window.ethereum)
+    })
 
-    const [connectedWallet]: [Address] = await walletClient.requestAddresses();
-    const currentChain = await getCurrentChain(walletClient);
+    const [connectedWallet] = await walletClient.requestAddresses()
+    const currentChain = await getCurrentChain(walletClient)
 
-    publicClient = createPublicClient({
-      transport: custom(window.ethereum),
-    });
+    const tempPublicClient = createPublicClient({
+      transport: custom(window.ethereum)
+    })
 
-    const { request } = await publicClient.simulateContract({
+    const { request } = await tempPublicClient.simulateContract({
       address: contractAddress as Address,
-      abi,
-      functionName: "fund",
+      abi: abi,
+      functionName: 'fund',
       account: connectedWallet,
       chain: currentChain,
-      value: parseEther(ethAmount),
-    });
+      value: parseEther(ethAmount)
+    })
 
-    const hash = await walletClient.writeContract(request);
-    console.log(`${hash}`);
+    const hash = await walletClient.writeContract(request)
+    console.log(`${hash}`)
   } else {
-    console.log("Please download wallet");
+    console.log('Please download wallet')
   }
 }
 
-async function getCurrentChain(client: any): Promise<Chain> {
-  const chainId = await client.getChainId();
+async function getCurrentChain(client: WalletClient): Promise<Chain> {
+  const chainId = await client.getChainId()
 
   if (chainId === 31337) {
     return {
       id: 31337,
-      name: "anvil",
+      name: 'anvil',
       nativeCurrency: {
-        name: "Ethereum",
-        symbol: "ETH",
-        decimals: 18,
+        name: 'Ethereum',
+        symbol: 'ETH',
+        decimals: 18
       },
       rpcUrls: {
         default: {
-          http: ["http://127.0.0.1:8545"],
-        },
-      },
-    };
+          http: ['http://127.0.0.1:8545']
+        }
+      }
+    } as Chain
   } else {
-    throw new Error(`Unsupported chain: ${chainId}`);
+    throw new Error(`Unsupported chain: ${chainId}`)
   }
 }
 
-async function getBalance() {
-  if (typeof window.ethereum !== "undefined") {
-    publicClient = createPublicClient({
-      transport: custom(window.ethereum),
-    });
+async function getBalance(): Promise<void> {
+  if (typeof window.ethereum !== 'undefined') {
+    const tempPublicClient = createPublicClient({
+      transport: custom(window.ethereum)
+    })
+    
+    const balance = await tempPublicClient.getBalance({
+      address: contractAddress as Address
+    })
+    console.log(formatEther(balance))
+  }
+}
 
-    const balance = await publicClient.getBalance({
+async function checkFundedAmount(): Promise<void> {
+  console.log('Checking funded amount...')
+
+  if (typeof window.ethereum !== 'undefined') {
+    const addressInput = document.getElementById('wallet-Address') as HTMLInputElement
+    const address = addressInput.value
+
+    if (!address || address.trim() === '') {
+      console.log('Enter a valid address')
+      return
+    }
+
+    const tempPublicClient = createPublicClient({
+      transport: custom(window.ethereum)
+    })
+
+    const fundedAmount = await tempPublicClient.readContract({
       address: contractAddress as Address,
-    });
-    console.log(formatEther(balance));
+      abi: abi,
+      functionName: 'getAddressToAmountFunded',
+      args: [address as Address]
+    })
+
+    console.log(`Address: ${address}`)
+    console.log(`FundedAmount: ${fundedAmount}`)
+  } else {
+    console.log('Please download wallet')
   }
 }
 
-async function withdraw() {
-  console.log("Withdrawing funds...");
+async function withdraw(): Promise<void> {
+  console.log('Withdrawing funds...')
 
-  if (typeof window.ethereum !== "undefined") {
+  if (typeof window.ethereum !== 'undefined') {
     walletClient = createWalletClient({
-      transport: custom(window.ethereum),
-    });
+      transport: custom(window.ethereum)
+    })
 
-    const [connectedWallet]: [Address] = await walletClient.requestAddresses();
-    const currentChain = await getCurrentChain(walletClient);
+    const [connectedWallet] = await walletClient.requestAddresses()
+    const currentChain = await getCurrentChain(walletClient)
 
-    publicClient = createPublicClient({
-      transport: custom(window.ethereum),
-    });
+    const tempPublicClient = createPublicClient({
+      transport: custom(window.ethereum)
+    })
 
     try {
-      const { request } = await publicClient.simulateContract({
+      const { request } = await tempPublicClient.simulateContract({
         address: contractAddress as Address,
-        abi,
-        functionName: "withdraw",
+        abi: abi,
+        functionName: 'withdraw',
         account: connectedWallet,
-        chain: currentChain,
-      });
+        chain: currentChain
+      })
 
-      const hash = await walletClient.writeContract(request);
-      console.log(`Withdraw transaction hash: ${hash}`);
+      const hash = await walletClient.writeContract({ ...request, gas: BigInt(300000) })
+      console.log(`Withdraw transaction hash: ${hash}`)
     } catch (error: any) {
-      console.error("Withdraw failed:", error.shortMessage || error);
+      console.error('Withdraw failed:', error.shortMessage || error)
     }
   } else {
-    console.log("Please install MetaMask");
+    console.log('Please install MetaMask')
   }
 }
 
-// 🔹 Attach button event handlers
-ConnectButton.onclick = connect;
-buyCoffee.onclick = fund;
-getBalanceButton.onclick = getBalance;
-withdrawButton.onclick = withdraw;
+ConnectButton.onclick = connect
+buyCoffee.onclick = fund
+getBalanceButton.onclick = getBalance
+withdrawButton.onclick = withdraw
+checkAmountButton.onclick = checkFundedAmount
